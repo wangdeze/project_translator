@@ -1,0 +1,69 @@
+# 基于 Google 风格
+BasedOnStyle: Google
+
+# 使用4空格缩进（默认是2）
+IndentWidth: 4
+TabWidth: 4
+
+# 命名空间缩进
+NamespaceIndentation: All
+
+# 函数声明中参数对齐
+AlignAfterOpenBracket: Align
+
+# 强制使用空格而不是Tab
+UseTab: Never
+
+# 连续多个头文件是否合并排序
+SortIncludes: true
+IncludeBlocks: Regroup
+
+# 函数体前的大括号不换行（Google 默认）
+# BreakBeforeBraces: Attach
+
+# 指针与类型之间的空格风格：T* ptr 而不是 T *ptr
+PointerAlignment: Left
+
+# 换行时参数换行风格
+AllowAllParametersOfDeclarationOnNextLine: false
+
+# 二元运算符是否换行
+BreakBeforeBinaryOperators: None
+
+# 最大列宽（适配VSCode显示）
+ColumnLimit: 100
+
+# 保留函数声明之间的一行空行
+SeparateDefinitionBlocks: Always
+
+# 控制注释的自动格式化
+CommentPragmas: '^ IWYU pragma:'
+
+# 控制对 C++11 lambda 的缩进处理
+LambdaBodyIndentation: Signature
+
+# 控制 switch/case 缩进
+IndentCaseLabels: true
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterFunction: false
+  AfterClass: false
+  AfterControlStatement: false
+  AfterEnum: false
+  AfterNamespace: true
+  AfterStruct: false
+  BeforeCatch: true
+  BeforeElse: true
+  IndentBraces: false
+
+# 控制 include 的排序方式（如果你有手动 group include）
+IncludeCategories:
+  - Regex:           '^<.*\.h>'
+    Priority:        1
+    SortPriority:    0
+  - Regex:           '^"(translator|modules|include)/'
+    Priority:        2
+    SortPriority:    1
+  - Regex:           '.*'
+    Priority:        3
+    SortPriority:    2

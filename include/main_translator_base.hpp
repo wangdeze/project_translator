@@ -3,9 +3,9 @@
 
 #pragma once
 
+#include "file_data_base.hpp"
 #include <memory>
 #include <string>
-#include "file_data_base.hpp"
 
 namespace Translator
 {
@@ -17,15 +17,16 @@ namespace Translator
         TRANSLATED,
         FAILED
     };
-    class MainTranslatorBase
-    {
-    public:
+
+    class MainTranslatorBase {
+       public:
         MainTranslatorBase() {}
+
         virtual ~MainTranslatorBase() = default;
 
         // Method to initialize the translator, to be implemented by derived classes
         virtual void Initialize() = 0;
-        virtual void Initialize(const std::string& target_language) = 0;
+        virtual void Initialize(const std::string &target_language) = 0;
 
         // Method to translate input Data, to be implemented by derived classes
         virtual bool TranslateData(const std::shared_ptr<FileDataBase> &file_data) = 0;
@@ -37,6 +38,6 @@ namespace Translator
         // Method to get the translation result, to be implemented by derived classes
         virtual std::string GetTranslationResult() const = 0;
     };
-} // namespace Translator
+}  // namespace Translator
 
-#endif // TRANSLATOR_MAIN_TRANSLATOR_BASE_HPP
+#endif  // TRANSLATOR_MAIN_TRANSLATOR_BASE_HPP

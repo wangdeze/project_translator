@@ -1,6 +1,6 @@
+#include "translator_interface.hpp"
 #include <iostream>
 #include <memory>
-#include "translator_interface.hpp"
 
 int main() {
     printf("Hello Project Translator\n");
@@ -8,7 +8,8 @@ int main() {
     std::string output_path = "path/to/output/file.txt";
     if (Translate2English(input_path, output_path)) {
         std::cout << "Translation completed successfully!" << std::endl;
-    } else {
+    }
+    else {
         std::cerr << "Translation failed." << std::endl;
     }
     return 0;
