@@ -14,75 +14,100 @@ namespace Translator
 {
     class ThreadPool {
        public:
-        explicit ThreadPool(size_t threads) : stop_flag(false) {
+        explicit ThreadPool(size_t threads) : stop_flag_(false), active_tasks_(0) {
             for (size_t i = 0; i < threads; ++i) {
-                workers.emplace_back([this] {
+                workers_.emplace_back([this] {
                     while (true) {
                         Task task;
                         {
-                            std::unique_lock<std::mutex> lock(queue_mutex);
-                            cond.wait(lock, [this] { return stop_flag || !tasks.empty(); });
+                            std::unique_lock<std::mutex> lock(queue_mutex_);
+                            cond_.wait(lock, [this] { return stop_flag_ || !tasks_.empty(); });
 
-                            if (stop_flag && tasks.empty()) return;
+                            if (stop_flag_ && tasks_.empty()) return;
 
-                            task = std::move(tasks.front());
-                            tasks.pop();
+                            task = std::move(tasks_.front());
+                            tasks_.pop();
+                            ++active_tasks_;
                         }
-                        task();
+
+                        try {
+                            task();
+                        }
+                        catch (...) {
+                            // swallow task exceptions
+                        }
+
+                        {
+                            std::unique_lock<std::mutex> lock(queue_mutex_);
+                            --active_tasks_;
+                            if (tasks_.empty() && active_tasks_ == 0) {
+                                done_cond_.notify_all();
+                            }
+                        }
                     }
                 });
             }
         }
 
-        // 禁止拷贝
         ThreadPool(const ThreadPool &) = delete;
         ThreadPool &operator=(const ThreadPool &) = delete;
 
         ~ThreadPool() {
             {
-                std::unique_lock<std::mutex> lock(queue_mutex);
-                stop_flag = true;
+                std::unique_lock<std::mutex> lock(queue_mutex_);
+                stop_flag_ = true;
             }
-            cond.notify_all();
-            for (auto &w : workers) w.join();
+            cond_.notify_all();
+            for (auto &worker : workers_) {
+                if (worker.joinable()) {
+                    worker.join();
+                }
+            }
         }
 
-        // 添加任务，返回 future 可选
         template <class F, class... Args>
         auto enqueue(F &&f, Args &&...args)
-            -> std::future<typename std::result_of<F(Args...)>::type> {
-            using return_type = typename std::result_of<F(Args...)>::type;
+            -> std::future<typename std::invoke_result<F, Args...>::type> {
+            using return_type = typename std::invoke_result<F, Args...>::type;
 
             auto task_ptr = std::make_shared<std::packaged_task<return_type()>>(
                 std::bind(std::forward<F>(f), std::forward<Args>(args)...));
 
             {
-                std::unique_lock<std::mutex> lock(queue_mutex);
-                if (stop_flag) throw std::runtime_error("enqueue on stopped ThreadPool");
+                std::unique_lock<std::mutex> lock(queue_mutex_);
+                if (stop_flag_) {
+                    throw std::runtime_error("enqueue on stopped ThreadPool");
+                }
 
-                tasks.emplace([task_ptr]() { (*task_ptr)(); });
+                tasks_.emplace([task_ptr]() { (*task_ptr)(); });
             }
-            cond.notify_one();
+
+            cond_.notify_one();
             return task_ptr->get_future();
         }
 
-        // 等待所有任务完成（不终止线程）
         void wait() {
-            std::unique_lock<std::mutex> lock(queue_mutex);
-            done_cond.wait(lock, [this] { return tasks.empty(); });
+            std::unique_lock<std::mutex> lock(queue_mutex_);
+            done_cond_.wait(lock, [this] { return tasks_.empty() && active_tasks_ == 0; });
+        }
+
+        size_t pendingTaskCount() const {
+            std::unique_lock<std::mutex> lock(queue_mutex_);
+            return tasks_.size();
         }
 
        private:
         using Task = std::function<void()>;
 
-        std::vector<std::thread> workers;
-        std::queue<Task> tasks;
+        std::vector<std::thread> workers_;
+        std::queue<Task> tasks_;
 
-        std::mutex queue_mutex;
-        std::condition_variable cond;
-        std::condition_variable done_cond;
+        mutable std::mutex queue_mutex_;
+        std::condition_variable cond_;
+        std::condition_variable done_cond_;
 
-        std::atomic<bool> stop_flag;
+        std::atomic<bool> stop_flag_;
+        std::atomic<size_t> active_tasks_;
     };
 
 }  // namespace Translator

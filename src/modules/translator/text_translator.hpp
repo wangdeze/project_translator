@@ -2,6 +2,7 @@
 #define TRANSLATOR_TEXT_TRANSLATOR_HPP
 
 #include "main_translator_base.hpp"
+#include "thread_pool.hpp"
 #include <memory>
 #include <string>
 #include <thread>
@@ -13,6 +14,7 @@ namespace Translator
         std::string target_language_;
         TranslatorsStatus status_;
         std::string translation_result_;
+        std::unique_ptr<ThreadPool> thread_pool_ptr_;
 
         void translateText(const std::string &text) {
             // Here you would implement the logic to translate text
@@ -22,7 +24,10 @@ namespace Translator
         }
 
        public:
-        TextTranslator() : status_(TranslatorsStatus::NOT_STARTED) {}
+        TextTranslator() : status_(TranslatorsStatus::NOT_STARTED) {
+            thread_pool_ptr_ = std::make_unique<ThreadPool>(std::thread::hardware_concurrency());
+            status_ = TranslatorsStatus::INITIALIZING;
+        }
 
         ~TextTranslator() override = default;
 
