@@ -8,9 +8,9 @@ namespace Translator
 
     // Base class for file data
     class FileDataBase {
-       private:
+    private:
         /* data */
-       public:
+    public:
         FileDataBase() {}
 
         virtual ~FileDataBase() = default;

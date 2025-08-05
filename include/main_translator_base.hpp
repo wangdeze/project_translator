@@ -6,20 +6,21 @@
 #include "file_data_base.hpp"
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace Translator
 {
     enum TranslatorsStatus {
+        NOT_STARTED,
         INITIALIZING,
         INITIALIZED,
-        NOT_STARTED,
         TRANSLATING,
         TRANSLATED,
         FAILED
     };
 
     class MainTranslatorBase {
-       public:
+    public:
         MainTranslatorBase() {}
 
         virtual ~MainTranslatorBase() = default;
@@ -33,10 +34,12 @@ namespace Translator
 
         virtual void TranslateString(const std::string &origin_string) = 0;
 
-        virtual TranslatorsStatus GetStatus() const = 0;
+        virtual TranslatorsStatus GetStatus() = 0;
 
         // Method to get the translation result, to be implemented by derived classes
         virtual std::string GetTranslationResult() const = 0;
+
+        virtual std::vector<std::string> GetTranslationResultInLine() const = 0;
     };
 }  // namespace Translator
 

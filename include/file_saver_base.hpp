@@ -8,7 +8,7 @@
 namespace Translator
 {
     class FileSaverBase {
-       public:
+    public:
         FileSaverBase() {}
 
         virtual ~FileSaverBase() = default;

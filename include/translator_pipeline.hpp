@@ -1,5 +1,6 @@
 #pragma once
 
+#include "common/log.hpp"
 #include "data_processor_base.hpp"
 #include "file_data_base.hpp"
 #include "file_loader_base.hpp"

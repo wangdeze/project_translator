@@ -7,10 +7,10 @@
 namespace Translator
 {
     class VideoLoader : public FileLoaderBase {
-       public:
-        VideoLoader() {}
+    public:
+        VideoLoader();
 
-        ~VideoLoader() override = default;
+        ~VideoLoader() override;
 
         std::shared_ptr<FileDataBase> LoadFile(const std::string &path) override;
     };

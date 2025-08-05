@@ -6,17 +6,13 @@
 namespace Translator
 {
     class TextServer : public FileSaverBase {
-       public:
-        TextServer() {}
+    public:
+        TextServer();
 
-        ~TextServer() override = default;
+        ~TextServer() override;
 
         // Implementation of SaveFile method to save text data
-        bool SaveFile(const std::string &translated_string, const std::string &path) override {
-            // Here you would implement the logic to save the translated_string to the
-            // specified path For now, we will just return true to indicate success
-            return true;
-        }
+        bool SaveFile(const std::string &translated_string, const std::string &path) override;
     };
 }  // namespace Translator
 

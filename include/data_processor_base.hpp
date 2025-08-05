@@ -12,7 +12,7 @@ namespace Translator
 
     // Base class for data processing
     class DataProcessorBase {
-       public:
+    public:
         DataProcessorBase() {}
 
         virtual ~DataProcessorBase() = default;
@@ -22,10 +22,10 @@ namespace Translator
 
         // Method to get a part of the processed data, to be implemented by derived
         // classes
-        virtual std::string GetProcessedDataPart() const = 0;
+        virtual std::string GetProcessedDataPart() = 0;
 
         // Method to get the processor status, to be implemented by derived classes
-        virtual ProcessorStatus ProcessorStatus() const = 0;
+        virtual ProcessorStatus ProcessorStatus() = 0;
     };
 }  // namespace Translator
 

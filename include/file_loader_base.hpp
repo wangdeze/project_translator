@@ -8,9 +8,9 @@
 namespace Translator
 {
     class FileLoaderBase {
-       private:
+    private:
         /* data */
-       public:
+    public:
         FileLoaderBase() {}
 
         virtual ~FileLoaderBase() = default;

@@ -6,17 +6,14 @@
 namespace Translator
 {
     class VideoData : public FileDataBase {
-       private:
+    private:
         int file_type = VIDEO;  // Assuming VIDEO is defined in FileType enum
-       public:
-        VideoData() {}
+    public:
+        VideoData();
 
-        ~VideoData() override = default;
+        ~VideoData() override;
 
-        int GetFileType() const override {
-            printf("Getting video file type\n");
-            return file_type;  // Example file type for video
-        }
+        int GetFileType() const override;
     };
 }  // namespace Translator
 #endif

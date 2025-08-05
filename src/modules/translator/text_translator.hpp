@@ -1,66 +1,53 @@
 #ifndef TRANSLATOR_TEXT_TRANSLATOR_HPP
 #define TRANSLATOR_TEXT_TRANSLATOR_HPP
 
+#include "common/thread_pool.hpp"
 #include "main_translator_base.hpp"
-#include "thread_pool.hpp"
+#include <map>
 #include <memory>
 #include <string>
 #include <thread>
+#include <utility>
+#include <vector>
 
 namespace Translator
 {
     class TextTranslator : public MainTranslatorBase {
-       private:
+    private:
         std::string target_language_;
         TranslatorsStatus status_;
-        std::string translation_result_;
+        std::vector<std::string> translation_result_in_line_;
+
         std::unique_ptr<ThreadPool> thread_pool_ptr_;
+        std::map<int, std::future<std::string>> translated_map_;
+        int64_t translation_count_{0};
 
-        void translateText(const std::string &text) {
-            // Here you would implement the logic to translate text
-            // For now, we will just simulate translation by appending the target
-            // language
-            translation_result_ += "Translated to " + target_language_ + ": " + text + "\n";
-        }
+        std::string translateText(const std::string &text);
+        TranslatorsStatus UpdateStatus();
 
-       public:
-        TextTranslator() : status_(TranslatorsStatus::NOT_STARTED) {
-            thread_pool_ptr_ = std::make_unique<ThreadPool>(std::thread::hardware_concurrency());
-            status_ = TranslatorsStatus::INITIALIZING;
-        }
+    public:
+        TextTranslator();
 
         ~TextTranslator() override = default;
 
-        void Initialize(const std::string &target_language) override {
-            target_language_ = target_language;
-            status_ = TranslatorsStatus::INITIALIZED;
+        void Initialize(const std::string &target_language) override;
+
+        void Initialize() override;
+
+        void TranslateString(const std::string &text) override;
+
+        TranslatorsStatus GetStatus() override {
+            UpdateStatus();
+            return status_;
         }
 
-        void TranslateString(const std::string &text) override {
-            // Simulate translation process
-            if (status_ == TranslatorsStatus::INITIALIZED) {
-                // Here you would implement the actual translation logic
-                translation_result_ += "Translated text to " + target_language_ + ": " + text;
-                status_ = TranslatorsStatus::TRANSLATED;
-            }
-            else {
-                status_ = TranslatorsStatus::FAILED;
-            }
+        std::string GetTranslationResult() const override { return ""; }
+
+        std::vector<std::string> GetTranslationResultInLine() const override {
+            return translation_result_in_line_;
         }
 
-        TranslatorsStatus GetStatus() const override { return status_; }
-
-        std::string GetTranslationResult() const override { return translation_result_; }
-
-        void Initialize() override {
-            // 默认调用有参版本（也可以设置为默认语言）
-            Initialize("en");
-        }
-
-        bool TranslateData(const std::shared_ptr<FileDataBase> &file_data) override {
-            // 你可以实现 file_data 到 string 的转换后翻译
-            return false;  // 暂不支持这种方式
-        }
+        bool TranslateData(const std::shared_ptr<FileDataBase> &file_data) override;
     };
 }  // namespace Translator
 
